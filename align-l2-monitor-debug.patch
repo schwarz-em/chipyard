@@ -1,0 +1,25 @@
+diff --git a/design/craft/inclusivecache/src/InclusiveCache.scala b/design/craft/inclusivecache/src/InclusiveCache.scala
+index d51214e..e04dc42 100644
+--- a/design/craft/inclusivecache/src/InclusiveCache.scala
++++ b/design/craft/inclusivecache/src/InclusiveCache.scala
+@@ -154,6 +154,20 @@ class InclusiveCache(
+       in .b.bits.address := params.restoreAddress(scheduler.io.in .b.bits.address)
+       out.c.bits.address := params.restoreAddress(scheduler.io.out.c.bits.address)
+ 
++      // ALIGN-DEBUG (temporary, link-model alignment): log every L2 handshake.
++      {
++        val alnCycle = RegInit(0.U(64.W)); alnCycle := alnCycle + 1.U
++        def aln(ch: String, fire: Bool, opcode: UInt, source: UInt, address: UInt): Unit =
++          when(fire) { printf(s"aln-l2 %m $ch %d %d %x %d\n", opcode, source, address, alnCycle) }
++        aln("ia", in.a.fire, in.a.bits.opcode, in.a.bits.source, in.a.bits.address)
++        aln("ib", in.b.fire, in.b.bits.opcode, in.b.bits.source, in.b.bits.address)
++        aln("ic", in.c.fire, in.c.bits.opcode, in.c.bits.source, in.c.bits.address)
++        aln("id", in.d.fire, in.d.bits.opcode, in.d.bits.source, 0.U)
++        aln("oa", out.a.fire, out.a.bits.opcode, out.a.bits.source, out.a.bits.address)
++        aln("oc", out.c.fire, out.c.bits.opcode, out.c.bits.source, out.c.bits.address)
++        aln("od", out.d.fire, out.d.bits.opcode, out.d.bits.source, 0.U)
++      }
++
+       scheduler
+     }
+ 

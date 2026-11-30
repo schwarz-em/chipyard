@@ -165,3 +165,14 @@ class DualUcieNoPhyModelQueueRxSaturn1GHzConfig extends Config(
   new chipyard.harness.WithMultiChip(0, new WithUcieSaturnDMA ++ new WithUcieChipletFrequency(1000.0) ++ new UcieNoPhyChipletConfig(txQueueDepth = 32, rxClockRatio = 0.8)) ++
   new chipyard.harness.WithMultiChip(1, new WithUcieSaturnDMA ++ new WithUcieChipletFrequency(1000.0) ++ new UcieNoPhyChipletConfig(txQueueDepth = 32, rxClockRatio = 0.8))
 )
+
+// The queued model with the RX crossing and `linkLatency` lowered to 82: the
+// crossing's queue adds a cycle of its own, which the calibrated 83 already
+// counts (UCIE_LINK_MODEL_RESULTS.md, section 9).
+class DualUcieNoPhyModelQueueRx82Saturn1GHzConfig extends Config(
+  new chipyard.harness.WithAbsoluteFreqHarnessClockInstantiator ++
+  new chipyard.harness.WithANDSuccessFn ++
+  new chipyard.harness.WithMultiChipUcieLinkModel(chip0=1, chip1=0, params=UcieLinkModelParams(fSbusMHz = 1000.0, linkLatency = 82)) ++
+  new chipyard.harness.WithMultiChip(0, new WithUcieSaturnDMA ++ new WithUcieChipletFrequency(1000.0) ++ new UcieNoPhyChipletConfig(txQueueDepth = 32, rxClockRatio = 0.8)) ++
+  new chipyard.harness.WithMultiChip(1, new WithUcieSaturnDMA ++ new WithUcieChipletFrequency(1000.0) ++ new UcieNoPhyChipletConfig(txQueueDepth = 32, rxClockRatio = 0.8))
+)
